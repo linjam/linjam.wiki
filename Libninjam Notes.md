@@ -36,8 +36,7 @@
 ##### DONE:  
 * added audioStreamer::Interface enum and audioStreamer::DEFAULT_* constants
 * added NJClient::MAX_USERNAME_LEN , MAX_CHANNELNAME_LEN constants
-* added NJClient::ConnectionStatus , SubscribeMode , SaveMultitrack ,  
-                             SaveMixdown , DebugLevel enums
+* added NJClient::ConnectionStatus , SubscribeMode , SaveMultitrack , SaveMixdown , DebugLevel enums
 * named the NJClient:: connection status enum
 * added NJClient::GetLocalChannelName() convienence method
 
@@ -46,3 +45,6 @@
 * should_save_ogg and should_save_wav undocumented - no instance vars config only
 * config_debug_level , config_autosubscribe undocumented
 * all members of audioStreamer class are public (not very OOP)  
+* most of the LinJam NJClient helpers could be NJClient public methods
+* auto-agree could be a feature of NJClient by deferring mpb_client_auth_user reply to MESSAGE_SERVER_AUTH_CHALLENGE
+until the client is ready to accept (as of now the server will timeout if license is not accepted in 45 sec while LicenseAgreementCallback is blocking) - ideally also setting "mpb_server_auth_challenge::license_agreement_version" server-side and pre-setting "NJClient::accepted_license_versions" client-side to avoid calling LicenseAgreementCallback at all if match is found
