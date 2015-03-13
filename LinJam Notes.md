@@ -83,13 +83,13 @@
 working:
   * passed login storage node into License and Login
   * gave all configStore vars meaningful names
-
+/* reverted
   * remove LinJam::configPending() and LinJam::configDismissed() eliminating LinJam.h include in MainContent and Config
     DONE - moved config pending (MainContent) and dismiss (Config) button listeners into LinJamConfig
            but this required LinJam and LinJamConfig friend classes to MainContent and Config - perhaps revert this
     or else must commented MainContent::buttonClicked() and Config::buttonClicked()
             and jucer: Config longer needs button listener
-
+*/
 working:
   * revoke friend status on License and Login
     License is happy with this
@@ -105,6 +105,10 @@ working:
 * Mixer , Channel , Channels , MainComponent unnecessarily? call resized() directly instead of just resizing
   Channels.cpp needs Mixer.h only for calling mixer->resized() ;
 * sanitizeServers()
+* var is_bot in LinJam::HandleUserInfoChanged() is apparently orphaned
+* var is_stereo in LinJam::ConfigureRemoteChannel() is simply a hard coded 'true'
+      perhaps change this to 'is_pannable' per NJClient semantics ?
+* potentially unassigned vars pair_stereo_status, l_pair_idx, r_pair_idx in LinJamConfig::setRemoteStereo()
 
 
 ##### BUGS:
