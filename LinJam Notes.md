@@ -50,39 +50,80 @@
       * removed juce audio device types constants  
       * removed ConfigAudio::queryDevices()
       * added ConfigAudio::queryDirectsoundDevices() , queryCoreaudioDevices() methods  
+    * #12 implement audio config feature
+      * removed LinJamApplication::startTimers()
+      * added LinJam::LinJamStatus enum (extension to NJClient::ConnectionStatus)
+      * removed NJC_STATUS_AUDIOERROR from NJClient::ConnectionStatus enum
+      * added LinJam::ConfigPending() method
+      * changed LinJam::Status to value holder
+      * added LinJam::UpdateStatus() method
+      * LinJam::HandleStatusChanged() now fires async via LinJam::Status to value holder
+      * added ConfigAudio::enableComponents() method
+      * added JACK_SERVER config xml param and constant
+      * renamed all *FreeInputChannel* vars and methods to *FreeAudioSource* in LinJam and ConfigChannel classes
+      * renamed LinJam::GetNumInputChannels() method to GetNumAudioSources()
+      * added LinJam::GetNumLocalChannels() method
+
+* #33 prune unneeded LinJamConfig instance vars
+  * #33 some config refactoring (closes #33)
+    * added version number to config
+    * refactored LinJamConfig::sanitizeConfig() to accomodate attributes on list nodes
+    * removed session_dir and log_file from persistent config
+    * simplified LinJam::IsAgreed() by checking Config->server[CONFIG::IS_AGREED_ID] only
+          preset in LinJamConfig::setCurrentServer()
+    * removed LinJamConfig::getCurrentServer(), LinJamConfig::setServerShouldAgree(), LinJamConfig::getOrAddServer()
+
 
 ##### CURRENT:
-* #52 implement global app config
-  * #12 implement audio config feature
-    * removed LinJamApplication::startTimers()
-    * added LinJam::LinJamStatus enum (extension to NJClient::ConnectionStatus)
-    * removed NJC_STATUS_AUDIOERROR from NJClient::ConnectionStatus enum
-    * added LinJam::ConfigPending() method
-    * changed LinJam::Status to value holder
-    * added LinJam::UpdateStatus() method
-    * LinJam::HandleStatusChanged() now fires async via LinJam::Status to value holder
-    * added ConfigAudio::enableComponents() method
-    * added JACK_SERVER config xml param and constant
+* #62 demeter issues
+  * Login should be passed in <server> store
+  * License should be passed in <server> store
+  * Config.cpp needs LinJam.h only for ConfigDismissed() (via button listener)
+  * MainContent.cpp needs LinJam.h only for ConfigPending() (via button listener)
+working:
+  * passed login storage node into License and Login
+  * gave all configStore vars meaningful names
+
+  * remove LinJam::configPending() and LinJam::configDismissed() eliminating LinJam.h include in MainContent and Config
+    DONE - moved config pending (MainContent) and dismiss (Config) button listeners into LinJamConfig
+           but this required LinJam and LinJamConfig friend classes to MainContent and Config - perhaps revert this
+    or else must commented MainContent::buttonClicked() and Config::buttonClicked()
+            and jucer: Config longer needs button listener
+
+working:
+  * revoke friend status on License and Login
+    License is happy with this
+    may not be possible for Login
+      Login needs to check is server has valid storage
+        Login:: preloadState() notes this is to reset state after failed login
+      LinJamConfig::getServer() could be private and use only LinJamConfig::setCurrentServer() in Login
+      or maybe hijack LinJam::Connect() to carry out LinJamConfig::setCurrentServer() in functionality for Login
+
 
 ##### TODO:
+* debug windows audio - completing #12 -> completing #52
 * Mixer , Channel , Channels , MainComponent unnecessarily? call resized() directly instead of just resizing
+  Channels.cpp needs Mixer.h only for calling mixer->resized() ;
+* sanitizeServers()
+
 
 ##### BUGS:
 * remote channel controls get confused when idx's change (issue #31) ? maybe fixed (981de25)
-* demeter stuff
-  * Login should be passed in <server> store
-  * License should be passed in <server> store
-* re: unicode assertion failures  
+* re: unicode assertion failures (spackled for now)
   Phil_D - unicode in chat - JUCE Assertion failure in juce_TextEditor.cpp:535  
   Bilos - channel name string assertion failure ``` Strat.ø¤º°*°º¤ø, ```  
   also if unicode is present in the room topic gNinjam will crash on join
-  rails also does not like this encoding
+  rails/pg also do not like this encoding
 ```
-Completed 500 Internal Server Error in 2697ms
-UPDATE "servers" SET "topic" = '''Am Dm7 Am G#�Am  G  F  Dsus4   Esus4 (oYo) ''', "bpm" = 92, $
-ActiveRecord::StatementInvalid (PG::Error: ERROR:  invalid byte sequence for encoding "UTF8": $
+UPDATE "servers" SET "topic" = '''Am Dm7 Am G#�Am  G  F  Dsus4   Esus4 (oYo) ''', "bpm" = 92, "bpi" = 48, "updated_at" = '2015-03-10 05:23:08.618965' WHERE "servers"."id" = 11):
+ActiveRecord::StatementInvalid (PG::Error: ERROR:  invalid byte sequence for encoding "UTF8": 0xb0
 ```
-  some experiments below -  only A & B interpret correctly but with assertion failures
+  the fix for rails required a guess as to the input encoding for translation
+  in this case 'ISO-8859-1' (0xb0 is ISO-8859-1 'degrees' char which is unicode 0x00b0)
+```
+resp_utf8 = resp.body.encode 'utf-8' , 'ISO-8859-1'
+```
+  some experiments below - only A & B interpret correctly but with assertion failures
 ```
 char* unicode_c_str = Client->GetUserChannelState(user_idx , channel_idx) ;
 DBG("A=" + String(                 unicode_c_str)) ;

@@ -1,23 +1,44 @@
 #### Introjucer Notes
-* creating a LinearBarVertical reverts to LinearBar when jucer project is reloaded
+
+* creating a LinearBarVertical (which apparently must be done manually via text) reverts to LinearBar when project is reloaded in Introjucer
 * TextEditor properties has no option for parent becoming a TextEditor::Listener and generating an event handler as do other event generating components
-* header guards are clobbered when file is viewed in Introjucer then saved
+* header guards are clobbered when file is viewed in Introjucer then saved - i understand this is intended behavior but it would be nice if they were more meaningful like #define _MYHEADER_H_INCLUDED_
 
 
 #### Juce Notes
-* LinearBarVertical fill gradient is a vertical gradient (same orientation as the horizontal bar) which gives not the intended visual effect
-* when ComboBox dropdown options are dismissed i see the following error in terminal
-    ERROR: X returned BadMatch (invalid parameter attributes) for operation X_ConfigureWindow
-  however there seems to be no ill effects of this
-* documentation for Array::removeAllInstancesOf() is identical to Array::removeFirstMatchingValue() http://www.juce.com/api/classArray.html#a2023eddb4bd8a3e0df96ab789ef139ce
+
+* POSTED http://www.juce.com/forum/topic/linearbarvertical-fill-gradient-same-orientation-horizontal-linearbar
+```
+LinearBarVertical fill gradient is a vertical gradient (same orientation as the horizontal bar) which gives not the intended visual effect
+```
+
+*  POSTED http://www.juce.com/forum/topic/combobox-dropdown-x-error
+```
+when ComboBox dropdown options are dismissed i see the following error in terminal:
+
+ERROR: X returned BadMatch (invalid parameter attributes) for operation X_ConfigureWindow
+
+this occurs only if the dropdown options are dismissed by clicking elsewhere (not selecting an option) - the ESC key similarly dismisses the dropdown but does not produce ther error - this is reproducable 100% of the time
+
+however there seems to be no ill effects of this
+```
+
+* POSTED http://www.juce.com/forum/topic/documentation-error-array-class
+  PR https://github.com/julianstorer/JUCE/pull/24
+````
+documentation for Array::removeAllInstancesOf() is identical to Array::removeFirstMatchingValue() http://www.juce.com/api/classArray.html#adb629ebfbcba98f1f5e1ca47ccca594e
+````
+
 * post
 ```
 unfocused juce app window intermittently steals focus away from other desktop apps (not yet determined which specific events cause this - if this occurs when the JUCE app is maximized it is brought to front of others - if this occurs when the JUCE app is not maximized it does not appear in front of others but nonetheless grabs keyboard focus - as a possibly related side note ive also noticed that when JUCE app is maximized it is in front of the LXDE taskbar and i must un-maximize it in order to see or access the taskbar
 ```
+
 * post
 ```
-  howto set color of ComboBox dropdown options , "text when none selected" , and "text when no items" - none of the 5 ComboBox::ColourIds have an effect on them (backgroundColourId , textColourId , outlineColourId , buttonColourId , arrowColourId) - the documentation ends abruptly with "To change the colours of the menu that pops up ..."
+  howto set color of ComboBox dropdown options , "text when none selected" , and "text when no items" - none of the 5 ComboBox::ColourIds have an effect on them (backgroundColourId , textColourId , outlineColourId , buttonColourId , arrowColourId) - the documentation for ComboBox::ColourIds ends abruptly with "To change the colours of the menu that pops up ..." http://www.juce.com/api/classComboBox.html#aa2eff88125f77f8e278374e716202e6e
 ```
+
 * post
 ```
 i had this strange memory alignment issue that took me a while to solve and was solved with some advice i got in the juce channel on freenode and i was asked to post it here on this forum in case it may be useful to jules
@@ -43,6 +64,7 @@ the word "align" there looked suspicious so i added -malign-double to the juce m
 
 
 // scrollbar snippets
+
 ```
 ScrollBar scrollbar ;
 ```
