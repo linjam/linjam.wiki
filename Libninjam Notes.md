@@ -47,10 +47,10 @@
 * config_play_prebuffer enum ?
 * should_save_ogg and should_save_wav undocumented - no instance vars config only
 * config_debug_level , config_autosubscribe undocumented
-* all members of audioStreamer class are public (not very OOP)  
+* all members of audioStreamer class are public (not very OOP)
+* all audioStreamer "constructors" are not even class members
 * most of the LinJam NJClient helpers could be NJClient public methods
-* auto-agree could be a feature of NJClient by deferring mpb_client_auth_user reply to MESSAGE_SERVER_AUTH_CHALLENGE
-until the client is ready to accept (as of now the server will timeout if license is not accepted in 45 sec while LicenseAgreementCallback is blocking) - ideally also setting "mpb_server_auth_challenge::license_agreement_version" server-side and pre-setting "NJClient::accepted_license_versions" client-side to avoid calling LicenseAgreementCallback at all if match is found
+* auto-agree could be a feature of NJClient by deferring mpb_client_auth_user reply to MESSAGE_SERVER_AUTH_CHALLENGE until the client is ready to accept (as of now the server will timeout if license is not accepted in 45 sec while LicenseAgreementCallback is blocking) - ideally also setting "mpb_server_auth_challenge::license_agreement_version" server-side and pre-setting "NJClient::accepted_license_versions" client-side to avoid calling LicenseAgreementCallback at all if match is found
 * support for faux-stereo pairs
 * support for chord progression display
 * support for elected soundman
@@ -59,6 +59,9 @@ until the client is ready to accept (as of now the server will timeout if licens
 * make local channel "gain" knob actually set input gain instaed of monitor level
 * create_audioStreamer_JACK issues warning "jack_client_new: deprecated"
 * are subscriptions IDs (nicks) per-server or universal - probably universal but that would be goofy
+* currently the only way to distinguish a login failure due to room full
+      is to compare Client->GetErrorStr() to "server full" on NJC_STATUS_CANTCONNECT
+      - a new NJClient::ConnectionStatus state NJC_STATUS_ROOMFULL would be nifty
 
 
 #### gNinjam Notes  

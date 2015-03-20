@@ -117,6 +117,7 @@
     * LinJamConfig::getUserMasterChannel()
     * LinJamConfig::setCredentials()
     * LinJamConfig::getCredentials()
+
 * #64 make recording time query more robust
   * promoted NETWORK namespace to class
   * re-implemented KNOWN_BOTS and KNOWN_BOTS Arrays as XmlElements
@@ -125,27 +126,32 @@
   * added NETWORK::Initialize() and NETWORK::IsKnownHost() methods
   * added LinJam::InitializeConstants() method
   * added BOT_NAME_* and BOT_USERIDX_* xml params and constants
+
 * #65 address ugly ALSA config char*
   * call overridden create_audioStreamer_ALSA() with explicit args
   * renamed Loop::updateBeat() to Loop::updateBeatN()
 
+* set SessionDir and logFile to standard OS user appdata location
+  * set SessionDir and logFile to be children of JUCE userApplicationDataDirecto
+  * commented out LinJam::CleanSessionDir() - will perhaps make a button for this
+  * changed is_stereo local vars for remotes to is_pannable per NJClient semant
+        - all NJClient and LinJam channels are mono
+        - all NJClient references to 'is_stereo' simply mean 'is_pannable'
+        - all LinJam channels are pannable and this value is hard coded 'true'
+  * set loop progress to full when disconnected (strobe)
+
 
 ##### CURRENT:
-set loop progress = 0 when disconnected
-metro vu reflect beat number?
 
 
 ##### TODO:
 * debug windows audio - completing #12 -> completing #52
 * validateClient(), validateSubscriptions(), validateServers() - and sanitize/constrain all nodes (issue )
-* var is_stereo in LinJam::ConfigureRemoteChannel() is simply a hard coded 'true'
-      perhaps change this to 'is_pannable' per NJClient semantics ?
 * lose LOCALHOST_HOSTNAME and LOCALHOST_2049_URL constants and
   * auto-detect local running server
   * or, dont bother displaying button for this
-* currently the only way to distinguish a login failure due to room full
-      is to compare Client->GetErrorStr() to "server full" on NJC_STATUS_CANTCONNECT
-      - a new NJClient::ConnectionStatus state NJC_STATUS_ROOMFULL would be nifty
+* metro vu reflect beat number?
+* make a button for LinJam::CleanSessionDir()
 
 
 ##### BUGS:
