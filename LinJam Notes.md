@@ -73,42 +73,79 @@
           preset in LinJamConfig::setCurrentServer()
     * removed LinJamConfig::getCurrentServer(), LinJamConfig::setServerShouldAgree(), LinJamConfig::getOrAddServer()
 
+* #62 address demeter and visibility issues
+  * gave all configStore vars meaningful names
+  * passed <server> storage node into License and Login
+  * revoke friend status for License in LinJam
+  * renamed LinJamConfig::setCurrentServer() to LinJamConfig::setCredentials()
+  * added LinJamConfig::getCredentials() (deep copy) exposed via LinJam::getCredentials() wrapper
+  * made LinJamConfig::setServer() and LinJamConfig::getServer() private
+  * moved Login::preloadState() functionality into its only caller Login::broughtToFront()
+  * added Login::setConfig() method
+  * added LinJam::RetryLogin counter
+        (along with removing the bits in LinJam::HandleStatusChanged() and Login::preloadState()
+         that reset IsAgreed Value after failed login - this also fixes the minor annoyances
+         where login sometimes fails and license prompt is reshown)
+  * added LinJam::SignIn() which encapsulates setting RetryLogin counter setCredentials() and Connect()
+  * fixed also LINJAM_STATUS_ROOMFULL clobbering LINJAM_STATUS_CONFIGPENDING
+  * moved functionalities of LinJamConfig::ParseUsername() and LinJamConfig::filteredName()
+        into their only caller LinJamConfig::makeUserId()
+  * renamed LinJamConfig::destroyChannel() to LinJamConfig::removeChannel()
+  * renamed LinJamConfig::sanityCheck() to LinJamConfig::validateConfig()
+  * renamed LinJamConfig::isConfigSane() to LinJamConfig::isConfigValid()
+  * renamed LinJamConfig::configValueTree to LinJamConfig::configRoot
+  * declared friend status for LinJam in LinJamConfig
+  * made static
+    * LinJamConfig::MakeHostId()
+    * LinJamConfig::MakeUserId()
+    * LinJamConfig::MakeChannelId()
+    * LinJamConfig::MakeStereoName()
+    * LinJamConfig::ParseStereoStatus()
+  * made private
+    * LinJamConfig::isConfigSane()
+    * LinJamConfig::setStereo()
+    * LinJamConfig::setRemoteStereo()
+    * LinJamConfig::addocalChannel()
+    * LinJamConfig::removeLocalChannel()
+    * LinJamConfig::getOrAddRemoteUser()
+    * LinJamConfig::getOrAddRemoteChannel()
+    * LinJamConfig::getUserById()
+    * LinJamConfig::getChannelById()
+    * LinJamConfig::getChannelByIdx()
+    * LinJamConfig::getChannelByPairIdx()
+    * LinJamConfig::getChannelByName()
+    * LinJamConfig::getUserMasterChannel()
+    * LinJamConfig::setCredentials()
+    * LinJamConfig::getCredentials()
+* #64 make recording time query more robust
+  * promoted NETWORK namespace to class
+  * re-implemented KNOWN_BOTS and KNOWN_BOTS Arrays as XmlElements
+  * removed NETWORK::known_hosts , NETWORK::known_bots C-arrays
+  * removed NETWORK::N_KNOWN_HOSTS, NETWORK::N_KNOWN_BOTS constants
+  * added NETWORK::Initialize() and NETWORK::IsKnownHost() methods
+  * added LinJam::InitializeConstants() method
+  * added BOT_NAME_* and BOT_USERIDX_* xml params and constants
+* #65 address ugly ALSA config char*
+  * call overridden create_audioStreamer_ALSA() with explicit args
+  * renamed Loop::updateBeat() to Loop::updateBeatN()
+
 
 ##### CURRENT:
-* #62 demeter issues
-  * Login should be passed in <server> store
-  * License should be passed in <server> store
-  * Config.cpp needs LinJam.h only for ConfigDismissed() (via button listener)
-  * MainContent.cpp needs LinJam.h only for ConfigPending() (via button listener)
-working:
-  * passed login storage node into License and Login
-  * gave all configStore vars meaningful names
-/* reverted
-  * remove LinJam::configPending() and LinJam::configDismissed() eliminating LinJam.h include in MainContent and Config
-    DONE - moved config pending (MainContent) and dismiss (Config) button listeners into LinJamConfig
-           but this required LinJam and LinJamConfig friend classes to MainContent and Config - perhaps revert this
-    or else must commented MainContent::buttonClicked() and Config::buttonClicked()
-            and jucer: Config longer needs button listener
-*/
-working:
-  * revoke friend status on License and Login
-    License is happy with this
-    may not be possible for Login
-      Login needs to check is server has valid storage
-        Login:: preloadState() notes this is to reset state after failed login
-      LinJamConfig::getServer() could be private and use only LinJamConfig::setCurrentServer() in Login
-      or maybe hijack LinJam::Connect() to carry out LinJamConfig::setCurrentServer() in functionality for Login
+set loop progress = 0 when disconnected
+metro vu reflect beat number?
 
 
 ##### TODO:
 * debug windows audio - completing #12 -> completing #52
-* Mixer , Channel , Channels , MainComponent unnecessarily? call resized() directly instead of just resizing
-  Channels.cpp needs Mixer.h only for calling mixer->resized() ;
-* sanitizeServers()
-* var is_bot in LinJam::HandleUserInfoChanged() is apparently orphaned
+* validateClient(), validateSubscriptions(), validateServers() - and sanitize/constrain all nodes (issue )
 * var is_stereo in LinJam::ConfigureRemoteChannel() is simply a hard coded 'true'
       perhaps change this to 'is_pannable' per NJClient semantics ?
-* potentially unassigned vars pair_stereo_status, l_pair_idx, r_pair_idx in LinJamConfig::setRemoteStereo()
+* lose LOCALHOST_HOSTNAME and LOCALHOST_2049_URL constants and
+  * auto-detect local running server
+  * or, dont bother displaying button for this
+* currently the only way to distinguish a login failure due to room full
+      is to compare Client->GetErrorStr() to "server full" on NJC_STATUS_CANTCONNECT
+      - a new NJClient::ConnectionStatus state NJC_STATUS_ROOMFULL would be nifty
 
 
 ##### BUGS:

@@ -33,12 +33,15 @@
     => config_debug_level > 1 => traces normal network messaging
 ```
 
+
 ##### DONE:  
 * added audioStreamer::Interface enum and audioStreamer::DEFAULT_* constants
 * added NJClient::MAX_USERNAME_LEN , MAX_CHANNELNAME_LEN constants
 * added NJClient::ConnectionStatus , SubscribeMode , SaveMultitrack , SaveMixdown , DebugLevel enums
 * named the NJClient:: connection status enum
 * added NJClient::GetLocalChannelName() convienence method
+* overridden create_audioStreamer_ALSA() to accept explicit params
+
 
 ##### TODO:
 * config_play_prebuffer enum ?
@@ -52,4 +55,50 @@ until the client is ready to accept (as of now the server will timeout if licens
 * support for chord progression display
 * support for elected soundman
 * registered users - vote to kick - vote for soundman
-* create_audioStreamer_ALSA override allowing passing config params proper
+* normalizing/conditioning features such as auto-gain and limiter
+* make local channel "gain" knob actually set input gain instaed of monitor level
+* create_audioStreamer_JACK issues warning "jack_client_new: deprecated"
+* are subscriptions IDs (nicks) per-server or universal - probably universal but that would be goofy
+
+
+#### gNinjam Notes  
+for reference - these are some of the older pre-reqs for gninjam binary package
+  * deb http://gehrignet.de/ubuntu/ jaunty/ # gninjam
+  * deb http://gehrignet.de/ubuntu/ hardy/ # libninjam
+```
+  $ sudo apt-get install gninjam # with only jaunty repo
+  The following packages have unmet dependencies:
+   gninjam : Depends: libninjam-client (>= 0.02-7ubuntu2) but it is not installable
+
+  $ sudo apt-get install gninjam # with both repos
+  The following packages will be REMOVED:
+    jackd2 jackd2-firewire libjack-jackd2-0 libjack-jackd2-dev
+  The following NEW packages will be installed:
+    gninjam jackd1 jackd1-firewire libgconf2-4 libgconfmm-2.6-1c2 libjack0
+    libninjam-client libninjam-common libxcb-render-util0 libzita-alsa-pcmi0
+    libzita-resampler1
+
+  $ sudo apt-get build-dep gninjam
+  The following packages will be REMOVED:
+    jackd2 jackd2-firewire libjack-jackd2-0 libjack-jackd2-dev
+  The following NEW packages will be installed:
+    gir1.2-gtk-2.0 jackd1 libatk1.0-dev libatkmm-1.6-dev
+    libcairo-script-interpreter2 libcairo2-dev libcairomm-1.0-dev libgconf2-dev
+    libgconfmm-2.6-1c2 libgconfmm-2.6-dev libgdk-pixbuf2.0-dev libglibmm-2.4-dev
+    libgtk2.0-dev libgtkmm-2.4-dev libharfbuzz-dev libharfbuzz-gobject0 libjack0
+    libninjam-client libninjam-client-dev libninjam-common libninjam-common-dev
+    libpango1.0-dev libpangomm-1.4-dev libsigc++-2.0-dev libxcb-shm0-dev
+    libxcomposite-dev libxi-dev libxrandr-dev libzita-alsa-pcmi0
+    libzita-resampler1 x11proto-composite-dev
+
+  # NOTE: do not install - jackd1 libjack0 libninjam-client libninjam-client-dev libninjam-common libninjam-common-dev
+  $ sudo apt-get install gir1.2-gtk-2.0 libatk1.0-dev libatkmm-1.6-dev libcairo-script-interpreter2 libcairo2-dev libcairomm-1.0-dev libgconf2-dev libgconfmm-2.6-1c2 libgconfmm-2.6-dev libgdk-pixbuf2.0-dev libglibmm-2.4-dev libgtk2.0-dev libgtkmm-2.4-dev libharfbuzz-dev libharfbuzz-gobject0 libpango1.0-dev libpangomm-1.4-dev libsigc++-2.0-dev libxcb-shm0-dev libxcomposite-dev libxi-dev libxrandr-dev libzita-alsa-pcmi0 libzita-resampler1 x11proto-composite-dev
+The following NEW packages will be installed:
+  gir1.2-gtk-2.0 libatk1.0-dev libatkmm-1.6-dev libcairo-script-interpreter2
+  libcairo2-dev libcairomm-1.0-dev libgconf2-dev libgconf2-doc
+  libgconfmm-2.6-1c2 libgconfmm-2.6-dev libgdk-pixbuf2.0-dev libglibmm-2.4-dev
+  libgtk2.0-dev libgtkmm-2.4-dev libharfbuzz-dev libharfbuzz-gobject0
+  libpango1.0-dev libpangomm-1.4-dev libsigc++-2.0-dev libxcb-shm0-dev
+  libxcomposite-dev libxi-dev libxrandr-dev libzita-alsa-pcmi0
+  libzita-resampler1 x11proto-composite-dev
+```
