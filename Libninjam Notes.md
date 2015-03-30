@@ -1,11 +1,11 @@
-#### Libninjam Notes  
+#### Libninjam Notes
 * re: is_stereo - this essentially equates to is_pannable
 * re: config_savelocalaudio
 ```
   * semantics =>
-    win.ini("saveogg")      == ogg mixdown  
-    win.ini("savewave")     == wav mixdown  
-    win.ini("savelocal")    == ogg? multitrack  
+    win.ini("saveogg")      == ogg mixdown
+    win.ini("savewave")     == wav mixdown
+    win.ini("savelocal")    == ogg? multitrack
     win.ini("savelocalwav") == wav multitrack
 ```
 ```
@@ -34,22 +34,61 @@
 ```
 
 
-##### DONE:  
-* added audioStreamer::Interface enum and audioStreamer::DEFAULT_* constants
-* added NJClient::MAX_USERNAME_LEN , MAX_CHANNELNAME_LEN constants
-* added NJClient::ConnectionStatus , SubscribeMode , SaveMultitrack , SaveMixdown , DebugLevel enums
-* named the NJClient:: connection status enum
-* added NJClient::GetLocalChannelName() convienence method
-* overridden create_audioStreamer_ALSA() to accept explicit params
+##### DONE:
+  * added audioStreamer::WinApi, audioStreamer::MacApi, audioStreamer::NixApi public enums
+  * added many audioStreamer::DEFAULT_* device default public constants
+  * added NINJAM constants namespace in constants.h
+  * added NINJAM::MAX_USER_NAME_LEN, NINJAM::MAX_CHANNEL_NAME_LEN,
+          NINJAM::MAX_DEVICE_NAME_LEN constants
+  * named the NJClient:: connection status enum (as NJClient::ConnectionStatus)
+  * added NJClient::ConnectionStatus, NJClient::SubscribeMode, NJClient::SaveMultitrack,
+          NJClient::SaveMixdown, NJClient::DebugLevel enums
+  * added NJClient::GetLocalChannelName() convienence method
+  * added create_audioStreamer_ALSA() override accepting explicit params
+  * moved all create_audioStreamer_* functions into audioStreamer class
+        and renamed as NewASIO, NewKS, NewDS, New,WAVE, NewCA, NewJACK, NewALSA
+  * added audiostream_njasiodrv.cpp (functinality extraced from njasiodrv_if.cpp)
+    * re-wrote njasiodrv_create_asio_streamer to accept explicit params
+          (renamed as NewASIO())
+    * re-wrote init_dll() and njasiodrv_avail()
+          (renamed as LoadNjasiodrvDll() and IsNjasiodrvAvailable())
+    * renamed pointer cas() to newASIO()
+  * added audioStreamer::ASIO_DLL_FILENAME, audioStreamer::ASIO_CONSTRUCTOR_NAME,
+          audioStreamer::ASIO_ARGS_FMT private constants
+  * added DsDevice struct and audioStreamer::DsDevices vector
+  * added audioStreamer::GetDsNames(),      audioStreamer::GetDsNamesCSV(),
+          audioStreamer::GetDsGuids(),      audioStreamer::GetDsGuidsCSV(),
+          audioStreamer::GetDsGuidByName(), audioStreamer::GetDsGuidIdx(),
+          audioStreamer::DsGuidToString(),  audioStreamer::DsGuidFromString()
+          audioStreamer::DsEnumDo() public helpers
+  * added audioStreamer::LoadDsDevices(), audioStreamer::StoreDsDevice() private helpers
+  * added audioStreamer::getNInputChannels(), audioStreamer::getNOutputChannels(),
+          audioStreamer::getSampleRate(),     audioStreamer::getBitDepth()
+          audioStreamer::GetASIODriverName() public getters
 
 
 ##### TODO:
+// HI_PRI - TODO: does create_audioStreamer_CoreAudio() actualy modify &device_names ?
+//                    if so ensure MAX_DEVICE_NAME_LEN is respected
 * config_play_prebuffer enum ?
 * should_save_ogg and should_save_wav undocumented - no instance vars config only
 * config_debug_level , config_autosubscribe undocumented
 * all members of audioStreamer class are public (not very OOP)
-* all audioStreamer "constructors" are not even class members
-* most of the LinJam NJClient helpers could be NJClient public methods
+  * all audioStreamer "constructors" are not even class members (fixed - kinda)
+        they are all now class methods of audioStreamer abstract superclass
+  * audioStreamer subclass naming is confusing
+    * e.g. audioStreamer_KS is not a audioStreamer but audioStreamer_KS_asiosim is
+    * audioStreamer_KS_asiosim constructor take 2 audioStreamer_KS as args (in,out)
+    * suggest move device instantiation from global "constructor" into real constructor
+     * e.g. the body of audioStreamer::NewKS() into audioStreamer_KS_asiosim::audioStreamer_KS_asiosim()
+    * suggest renaming all audioStreamer* classes to NjAudio*
+      e.g. audioStreamer would become NjAudio
+      e.g. audioStreamer_KS_asiosim would become NjAudioASIO
+    * suggest renaming all non-audioStreamer audioStreamer* classes to NjDevice*
+      e.g. audioStreamer_KS would become NjDeviceASIO
+* most of the LinJam NJClient/audioStreamer helpers could be public methods of NJClient and audioStreamer
+* latency estimation could be a public method of audioStreamer
+      if n_buffers and buffer_size instance vars were added
 * auto-agree could be a feature of NJClient by deferring mpb_client_auth_user reply to MESSAGE_SERVER_AUTH_CHALLENGE until the client is ready to accept (as of now the server will timeout if license is not accepted in 45 sec while LicenseAgreementCallback is blocking) - ideally also setting "mpb_server_auth_challenge::license_agreement_version" server-side and pre-setting "NJClient::accepted_license_versions" client-side to avoid calling LicenseAgreementCallback at all if match is found
 * support for faux-stereo pairs
 * support for chord progression display
@@ -57,14 +96,15 @@
 * registered users - vote to kick - vote for soundman
 * normalizing/conditioning features such as auto-gain and limiter
 * make local channel "gain" knob actually set input gain instaed of monitor level
-* create_audioStreamer_JACK issues warning "jack_client_new: deprecated"
-* are subscriptions IDs (nicks) per-server or universal - probably universal but that would be goofy
+* are subscriptions IDs (nicks) per-server or universal - probably universal but that would be wonky
 * currently the only way to distinguish a login failure due to room full
       is to compare Client->GetErrorStr() to "server full" on NJC_STATUS_CANTCONNECT
       - a new NJClient::ConnectionStatus state NJC_STATUS_ROOMFULL would be nifty
+* create_audioStreamer_JACK issues warning "jack_client_new: deprecated"
+* full JACK support/integration on all JACK supported OSes
 
 
-#### gNinjam Notes  
+#### gNinjam Notes
 for reference - these are some of the older pre-reqs for gninjam binary package
   * deb http://gehrignet.de/ubuntu/ jaunty/ # gninjam
   * deb http://gehrignet.de/ubuntu/ hardy/ # libninjam

@@ -1,4 +1,4 @@
-#### LinJam Notes  
+#### LinJam Notes
 
 ##### DONE:
 * #52 implement global app config
@@ -11,7 +11,7 @@
     * renamed ChannelConfig to ConfigChannel
     * removed remaining LinJamConfig Value holders (issue #33) except isAgreed (issue #14)
     * removed LinJamConfig::getNode() , getLeaf() methods
-    * removed LinJamConfig::getClient() , getAudio() , getServer() methods  
+    * removed LinJamConfig::getClient() , getAudio() , getServer() methods
   * #58 implement subscriptions config feature
     * implemented the intrinsic subscriptions/ignore feature
     * added LinJam::ConfigureSubscriptions() method
@@ -25,13 +25,13 @@
   * #55 implement client config feature
     * added NJClient::DebugLevel enum
     * added many audio config constants
-    * added CONFIG::MIXDOWN_MODE_* xml params and constants  
+    * added CONFIG::MIXDOWN_MODE_* xml params and constants
   * #12 implement audio config feature
     * #12 hook up audio config GUI to storage
       * added juce audio modules
       * added juce audio device types constants
       * added CONFIG::MAC_DEVICE_ID , ALSA_CONFIG_ID xml params and constants
-      * added CONFIG::DEFAULT_MAC_DEVICE  , DEFAULT_ALSA_CONFIG constants  
+      * added CONFIG::DEFAULT_MAC_DEVICE  , DEFAULT_ALSA_CONFIG constants
     * #12 hook Config GUI to trigger on LinJam::IsAudioEnabled value holder
       * added LinJam::HandleTimer() method
       * removed LinJam::HandleChatCommand() method
@@ -46,10 +46,10 @@
       * moved configButton from MasterChannels to MainContent
       * added GUI::CONFIG_BTN_X , CONFIG_BTN_Y constants
       * renamed GUI::CONFIG_BTN_XC , CONFIG_BTN_YC constants to GUI::HOVER_BTN_XC , HOVER_BTN_YC
-      * removed juce audio modules  
-      * removed juce audio device types constants  
+      * removed juce audio modules
+      * removed juce audio device types constants
       * removed ConfigAudio::queryDevices()
-      * added ConfigAudio::queryDirectsoundDevices() , queryCoreaudioDevices() methods  
+      * added ConfigAudio::queryDirectsoundDevices() , queryCoreaudioDevices() methods
     * #12 implement audio config feature
       * removed LinJamApplication::startTimers()
       * added LinJam::LinJamStatus enum (extension to NJClient::ConnectionStatus)
@@ -140,25 +140,71 @@
         - all LinJam channels are pannable and this value is hard coded 'true'
   * set loop progress to full when disconnected (strobe)
 
-
+* #12 make DS devices configurable ( closes #12 )
+  * call re-written njasiodrv_create_asio_streamer with explicit args
+        (renamed NewASIO())
+  * removed LinJam::IsAudioEnabled (Config GUI now listens on LinJam::Status)
+  * removed LinJam::ConfigPending and LinJam::ConfigDismissed
+  * added Value linjam_state param to MainContent::InitializeAudioConfig()
+        and Config and ConfigAudio constructors
+  * added Value MainContent::linjamState, Config::linjamState, ConfigAudio::linjamState
+  * added buffer latency calculation to dialog (ConfigAudio::updateLatency())
+  * added ConfigAudio::getItemIndex() (actually for general combobox)
+  * stores only DS device name instead of guid bits
+  * remvoed CONFIG::DS_INPUT*_,         CONFIG::DS_OUTPUT*_,
+            CONFIG::DEFAULT_DS_INPUT*, CONFIG::DEFAULT_DS_OUTPUT*
+        _KEY and _ID constants pairs and xml params for * in [0,1,2,3]
+  * added CONFIG::DEFAULT_DS_INPUT, CONFIG::DEFAULT_DS_OUTPUT constants
+          and CONFIG::DS_INPUT_, CONFIG::DS_OUTPUT_
+          _KEY and _ID constants pairs and xml params
+  * removed CONFIG::ALSA_CONFIG_, CONFIG::DEFAULT_ALSA_CONFIG
+        _KEY and _ID constants pairs and xml params
+  * added CONFIG::DEFAULT_ALSA_INPUT,     CONFIG::DEFAULT_ALSA_OUTPUT,
+          CONFIG::DEFAULT_ALSA_NCHANNELS, CONFIG::DEFAULT_ALSA_SAMPLERATE,
+          CONFIG::DEFAULT_ALSA_BITDEPTH,  CONFIG::DEFAULT_ALSA_NBLOCKS,
+          CONFIG::DEFAULT_ALSA_BLOCKSIZE
+        _KEY and _ID constants pairs and xml params
+  * added LinJam::Timer pointer for access to main multi-timer
+  * added LinJam::ConfigureAudio() to defer audio init via new timer
+  * moved LinJam::updateRemoteUserState() into LinJamConfig
+  * moved ConfigAudio::broughtToFront() functionality into ConfigAudio::valueChanged(LinJam::Status)
+  * added LinJam::AutoJoinHost string and Login::quickLogin() method (issue #9 - nyi)
+  * added LinJamConfig::dataDir File reference (CLIENT::STORAGE_DIRNAME)
+  * renamed PERSISTENCE_* constants to STORAGE_*
 ##### CURRENT:
+  * TODO: jucer add Value linjam_state to Config and ConfigAudio constructor params (uninit)
+              add Value linjam_state to Config->configTabs.add(ConfigAudio) instantiaiion params
+              and make Config and ConfigAudio a Value::Listener
+  * TODO: jucer rename ConfigAudio::modeCombobox to ConfigAudio::apiCombobox
+  * TODO: jucer rename ConfigAudio::nixConfigLabel and ConfigAudio::nixConfigText
+              to ConfigAudio::jackNameLabel and ConfigAudio::jackNameText
+              then hard-code label value to GUI::JACK_NAME_LABEL_TEXT
+              and remove GUI::JACK_NAME_LABEL_TEXT and GUI::ALSA_CONFIG_LABEL_TEXT
+          instead ConfigAudio::nSourcesLabel needs to be mutable
+              to accomodate mac_n_channels and alsa_n_channels
 
 
 ##### TODO:
-* debug windows audio - completing #12 -> completing #52
+* jucer Config::configTabs->setCurrentTabIndex(0) set to constant? CONFIG::AUDIO_TAB_IDX
+* make Config* tabs re-center on resize
 * validateClient(), validateSubscriptions(), validateServers() - and sanitize/constrain all nodes (issue )
 * lose LOCALHOST_HOSTNAME and LOCALHOST_2049_URL constants and
-  * auto-detect local running server
+  * auto-detect running local NINJAM server
   * or, dont bother displaying button for this
 * metro vu reflect beat number?
-* make a button for LinJam::CleanSessionDir()
+* new config tab for GUI/general with font size (nyi) and gui update ivl (nyi)
+* make a button for LinJam::CleanSessionDir() (client tab perhaps?)
+* local channel mute affects capture but "gain" only affects monitor
+      - would be more sensible if these behaviours were swapped
+      - xmit already has function of muting capture
+      - mute should affect monitor only and gain should affect capture
 
 
 ##### BUGS:
 * remote channel controls get confused when idx's change (issue #31) ? maybe fixed (981de25)
 * re: unicode assertion failures (spackled for now)
-  Phil_D - unicode in chat - JUCE Assertion failure in juce_TextEditor.cpp:535  
-  Bilos - channel name string assertion failure ``` Strat.ø¤º°*°º¤ø, ```  
+  Phil_D - unicode in chat - JUCE Assertion failure in juce_TextEditor.cpp:535
+  Bilos - channel name string assertion failure ``` Strat.ø¤º°*°º¤ø, ```
   also if unicode is present in the room topic gNinjam will crash on join
   rails/pg also do not like this encoding
 ```
@@ -202,13 +248,13 @@ DBG("byteOrderMark32V="    +
 ```
 
 
-##### NOTES:  
-* re: is_stereo - per NJClient this essentially equates to is_pannable  
-  the semantics of this flag for LinJam is that this indicates its faux-stereo status  
-  the actual client configuration is always stereo (pannable)  
-  for faux-stereo pairs the stored value of pan is overridden to control both  
+##### NOTES:
+* re: is_stereo - per NJClient this essentially equates to is_pannable
+  the semantics of this flag for LinJam is that this indicates its faux-stereo status
+  the actual client configuration is always stereo (pannable)
+  for faux-stereo pairs the stored value of pan is overridden to control both
   * (pan <  0.0) => pairA = -1.0                , pairB = +1.0 + (pan * 2.0)
   * (pan == 0.0) => pairA = -1.0                , pairB = +1.0
-  * (pan >  0.0) => pairA = -1.0  + (pan * 2.0) , pairB = +1.0  
+  * (pan >  0.0) => pairA = -1.0  + (pan * 2.0) , pairB = +1.0
   TODO: for remote channels the semantics of sink_n may need to be similarly overridden
     * (gNinjam seems to only allow panning if sink_n == 0)
