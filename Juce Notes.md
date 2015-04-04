@@ -31,6 +31,14 @@ documentation for Array::removeAllInstancesOf() is identical to Array::removeFir
 
 * post
 ```
+// KLUDGE: no valid conversion for String(a_var) on linux
+#ifndef _WIN32
+#  define string(a_var) a_var.toString()
+#endif // _WIN32
+```
+
+* post
+```
 unfocused juce app window intermittently steals focus away from other desktop apps (not yet determined which specific events cause this - if this occurs when the JUCE app is maximized it is brought to front of others - if this occurs when the JUCE app is not maximized it does not appear in front of others but nonetheless grabs keyboard focus - as a possibly related side note ive also noticed that when JUCE app is maximized it is in front of the LXDE taskbar and i must un-maximize it in order to see or access the taskbar
 ```
 

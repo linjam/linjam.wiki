@@ -68,8 +68,6 @@
 
 
 ##### TODO:
-// HI_PRI - TODO: does create_audioStreamer_CoreAudio() actualy modify &device_names ?
-//                    if so ensure MAX_DEVICE_NAME_LEN is respected
 * config_play_prebuffer enum ?
 * should_save_ogg and should_save_wav undocumented - no instance vars config only
 * config_debug_level , config_autosubscribe undocumented
@@ -102,6 +100,12 @@
       - a new NJClient::ConnectionStatus state NJC_STATUS_ROOMFULL would be nifty
 * create_audioStreamer_JACK issues warning "jack_client_new: deprecated"
 * full JACK support/integration on all JACK supported OSes
+* provide a few more device query helpers so we can avert C-style memory sharing
+      especially get current n_buffers and buffer_size
+        for KS "constructor" modifies &ks_n_buffers and &ks_buffer_size params
+      and  get current device name
+        for CA "constructor" modifies device_name buffer param
+  this could include the device enumerations in LinJam ConfigAudio::query*Devices(
 
 
 #### gNinjam Notes

@@ -155,8 +155,8 @@
             CONFIG::DEFAULT_DS_INPUT*, CONFIG::DEFAULT_DS_OUTPUT*
         _KEY and _ID constants pairs and xml params for * in [0,1,2,3]
   * added CONFIG::DEFAULT_DS_INPUT, CONFIG::DEFAULT_DS_OUTPUT constants
-          and CONFIG::DS_INPUT_, CONFIG::DS_OUTPUT_
-          _KEY and _ID constants pairs and xml params
+        and CONFIG::DS_INPUT_, CONFIG::DS_OUTPUT_
+        _KEY and _ID constants pairs and xml params
   * removed CONFIG::ALSA_CONFIG_, CONFIG::DEFAULT_ALSA_CONFIG
         _KEY and _ID constants pairs and xml params
   * added CONFIG::DEFAULT_ALSA_INPUT,     CONFIG::DEFAULT_ALSA_OUTPUT,
@@ -171,36 +171,39 @@
   * added LinJam::AutoJoinHost string and Login::quickLogin() method (issue #9 - nyi)
   * added LinJamConfig::dataDir File reference (CLIENT::STORAGE_DIRNAME)
   * renamed PERSISTENCE_* constants to STORAGE_*
+
+#12 make alsa devices configurable
+  * fledged out remaining ALSA and CA instantiation/configuration
+  * moved most ConfigAudio related constants into GUI namespace
+  * renamed ConfigAudio::modeCombobox to ConfigAudio::apiCombobox
+  * renamed ConfigAudio::nixConfigLabel and ConfigAudio::nixConfigText
+        to  ConfigAudio::jackNameLabel  and ConfigAudio::jackNameText
+        because ConfigAudio::nixConfigLabel is no longer mutable because ALSA config_string has been eliminated
+        instead ConfigAudio::nSourcesLabel is mutable to accomodate mac_n_channels and alsa_n_channels
+  * removed GUI::JACK_NAME_LABEL_TEXT and GUI::ALSA_CONFIG_LABEL_TEXT
+  * added   GUI::NSOURCES_LABEL_TEXT  and GUI::NCHANNELS_LABEL_TEXT
+  * made new ConfigGui Config tab (issues #52 and #68)
+      * comboboxes for font size (issue #38 nyi) and gui update ivl (issue #67 nyi)
+      * changed GUI_UPDATE_IVL_HI constant to array GUI_UPDATE_IVLS_HI
+      * added FONT_SIZE_* and UPDATE_IVL_* _KEY and _ID constants pairs and xml params
+      * added CONFIG::DEFAULT_FONT_SIZE and CONFIG::DEFAULT_UPDATE_IVL_N constants
+      * added GUI::FONT_SIZES and GUI::UPDATE_IVLS constantsfor combobox population
+  * added Value linjamState to Config and made it Value::Listener
+  * made a button for LinJam::CleanSessionDir() on ConfigClient tab
+  * renamed ```*SUBSCRIPTIONS* and *subscriptions* to *BLACKLIST* and *blacklist*```
+  * added GUI::SAVE_MODES and GUI::DEBUG_LEVELS constants for combobox population
+  * added several GUI::*_COLOR constants for config screen
+  * moved the LinJamStatus enum out to global constants STATUS namespace
+  * made License a ValueListener on always_agreed (issue #70)
+
 ##### CURRENT:
-  * TODO: jucer add Value linjam_state to Config and ConfigAudio constructor params (uninit)
-              add Value linjam_state to Config->configTabs.add(ConfigAudio) instantiaiion params
-              and make Config and ConfigAudio a Value::Listener
-  * TODO: jucer rename ConfigAudio::modeCombobox to ConfigAudio::apiCombobox
-  * TODO: jucer rename ConfigAudio::nixConfigLabel and ConfigAudio::nixConfigText
-              to ConfigAudio::jackNameLabel and ConfigAudio::jackNameText
-              then hard-code label value to GUI::JACK_NAME_LABEL_TEXT
-              and remove GUI::JACK_NAME_LABEL_TEXT and GUI::ALSA_CONFIG_LABEL_TEXT
-          instead ConfigAudio::nSourcesLabel needs to be mutable
-              to accomodate mac_n_channels and alsa_n_channels
 
 
 ##### TODO:
-* jucer Config::configTabs->setCurrentTabIndex(0) set to constant? CONFIG::AUDIO_TAB_IDX
-* make Config* tabs re-center on resize
-* validateClient(), validateSubscriptions(), validateServers() - and sanitize/constrain all nodes (issue )
-* lose LOCALHOST_HOSTNAME and LOCALHOST_2049_URL constants and
-  * auto-detect running local NINJAM server
-  * or, dont bother displaying button for this
-* metro vu reflect beat number?
-* new config tab for GUI/general with font size (nyi) and gui update ivl (nyi)
-* make a button for LinJam::CleanSessionDir() (client tab perhaps?)
-* local channel mute affects capture but "gain" only affects monitor
-      - would be more sensible if these behaviours were swapped
-      - xmit already has function of muting capture
-      - mute should affect monitor only and gain should affect capture
 
 
 ##### BUGS:
+* existing stereo channel name shows as channel-L in config (should strip -L)
 * remote channel controls get confused when idx's change (issue #31) ? maybe fixed (981de25)
 * re: unicode assertion failures (spackled for now)
   Phil_D - unicode in chat - JUCE Assertion failure in juce_TextEditor.cpp:535
