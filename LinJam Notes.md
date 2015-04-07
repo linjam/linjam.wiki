@@ -196,10 +196,51 @@
   * moved the LinJamStatus enum out to global constants STATUS namespace
   * made License a ValueListener on always_agreed (issue #70)
 
+#67 implement user-configurable gui update speed
+  * trimmed stereo postfix on channel name displays
+  * renamed and promoted STATUS namespace to APP class
+  * replaced NETWORK::Initialize() with APP::Initialize()
+  * removed LinJam::InitializeConstants()
+  * renamed NETWORK::URL_CHARS to NETWORK::HOST_CHARS
+  * renamed LinJam::ComputeStereoPan() to LinJam::ClientPan()
+
+implement user-configurable font size (issue #38)
+  * implemented right-click copy/paste menu to chat and chat entry
+  * corrected font and selection color issues
+  * added Value Chat::fontSize and Value font_size to Chat constuctor
+  * replaced ValueTree License::loginStore with Value License::isAgreed
+  * added Value License::isAgreed and Value License::alwaysAgree vars
+        and added Value is_agreed and Value always_agree to License constuctor
+  * remvoed License::setConfig() method
+  * replaced MainContent::instantiateLogin(), MainContent::instantiateMixer(),
+             MainContent::instantiateConfig() with MainContent::instantiate()
+  * added several contstants for chat screen positioning, borders, and colors
+  * added BORDER_PX, BORDER2_PX,BORDER_RADIUS,BORDER_L[0..4]_COLOR,
+          BACKGROUND_L[0..4]_COLOR, PAD[1..5], PAD[1..5]F TEXT_EMPTY_COLOR,
+          TEXT_NORMAL_COLOR, TEXT_HILITE_COLOR, TEXT_HILITEBG_COLOR,
+          TEXT_CARET_COLOR, TOPIC_BORDER_X, TOPIC_BORDER_Y,
+          TOPIC_BORDER_PADW, TOPIC_BORDER_H, TOPIC_X, TOPIC_PADW, TOPIC_PADH,
+          TOPIC_Y, TOPIC_TEXT_COLOR, TOPIC_FONT_H, TOPIC_H,
+          CHAT_PANE_BORDER_X, CHAT_PANE_BORDER_Y, CHAT_BORDER_X,
+          CHAT_BORDER_Y, CHAT_BORDER_PADW, CHAT_X, CHAT_Y, CHAT_WITH_TOPIC_Y,
+          CHAT_PADW, CHAT_PADH, CHAT_ENTRY_PADY, CHAT_ENTRY_PADH,
+          CHAT_PROMPT_TEXT, CHAT_TEXT_COLOR, CHAT_OUTLINE_COLOR,
+          CHAT_FOCUS_COLOR, CHAT_SHADOW_COLOR, CHAT_TEXT_BG_COLOR constants
+  * added TraceChat.h
+
 ##### CURRENT:
 
 
 ##### TODO:
+jucer add Value Chat::fontSize and Value font_size to Chat constuctor (inititlized)
+    and make Chat a ValueListener
+topic text needs to be a bit narrower
+jucer add Value is_agreed and Value always_agree to License constuctor
+jucer set chatText and chatTextEntry->setPopupMenuEnabled(true) then can remove override
+    if possible as well for: this->chatEntryText->setSelectAllWhenFocused(true) ;
+                             this->chatEntryText->setInputRestrictions(1024) ;
+jucer can remove if possible setting topicLabel font - is currently overridden using TOPIC_H constant
+    jucer does not currently set font for chatText and chatTextEntry
 
 
 ##### BUGS:

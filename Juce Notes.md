@@ -29,14 +29,62 @@ however there seems to be no ill effects of this
 documentation for Array::removeAllInstancesOf() is identical to Array::removeFirstMatchingValue() http://www.juce.com/api/classArray.html#adb629ebfbcba98f1f5e1ca47ccca594e
 ````
 
-* post
+```PR
+documentation for void Desktop::addFocusChangeListener()
+"Registers a MouseListener ... "<-- should be FocusChangeListener()
 ```
-// KLUDGE: no valid conversion for String(a_var) on linux
-#ifndef _WIN32
-#  define string(a_var) a_var.toString()
-#endif // _WIN32
+```
+documentation for enum Component::FocusChangeType
+"Enumeration used by the focusChanged() and focusLost() methods."
+focusChanged() is not a link as is focusLost() - doxygen lists no such 'focusChanged' entity
+however this enum is referenced by these methods (perhaps others?)
+  * virtual void Component::focusGained (FocusChangeType cause)
+  * virtual void Component::focusOfChildComponentChanged (FocusChangeType cause)
 ```
 
+* post
+```
+the String(var) extraction operator does not compile on linux
+
+considering a line such as:
+
+  String a_string = String(a_valuetree[an_identifier]) ;
+
+this works properly on windows - execution goes through juce_Variant.cpp:486
+
+  var::operator String() const // juce_Variant.cpp:486
+
+but on linux this is interpreted as a String class constructor and produces compile error "no valid conversion for String(var)" -
+and suggest candidates such as String(w_char) - the .toString() method must be used instead in order to compile and get the string out of the var - but this is inconsistent with extraction of the other var types
+
+  String a_string = a_valuetree[an_identifier].toString() ;
+
+i mention this because i assume this is intended to work on all platforms - as there are no corresponding .toBool(), .toInt(), etc i am using this macro for consistency
+  #ifndef _WIN32
+  #  define str(a_var) a_var.toString()
+  #endif // _WIN32
+```
+
+* post
+```
+error C2446 for Component in ternary expression
+// win-> Error 17  error C2446: ':' : no conversion from 'juce::ScopedPointer<ObjectType>' to 'juce::ScopedPointer<ObjectType>'
+  Component* component1 =                (true) ?             Gui->chat          :
+                                         (true) ?             Gui->login         :
+                                                              Gui->background    ;
+  Component* component2 =               ((true) ?             Gui->chat          :
+                                        ((true) ?             Gui->login         :
+                                                              Gui->background))  ;
+  Component* component3 =  (Component*) ((true) ?             Gui->chat          :
+                                        ((true) ?             Gui->login         :
+                                                              Gui->background))  ;
+  Component* component4 = ((Component*) ((true) ?             Gui->chat          :
+                                        ((true) ?             Gui->login         :
+                                                              Gui->background))) ;
+  Component* component5 =                (true) ?             Gui->chat          :
+                                         (true) ?             Gui->login         :
+                                                  (Component*)Gui->background    ;
+``
 * post
 ```
 unfocused juce app window intermittently steals focus away from other desktop apps (not yet determined which specific events cause this - if this occurs when the JUCE app is maximized it is brought to front of others - if this occurs when the JUCE app is not maximized it does not appear in front of others but nonetheless grabs keyboard focus - as a possibly related side note ive also noticed that when JUCE app is maximized it is in front of the LXDE taskbar and i must un-maximize it in order to see or access the taskbar
