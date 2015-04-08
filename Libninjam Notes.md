@@ -1,45 +1,12 @@
 #### Libninjam Notes
-* re: is_stereo - this essentially equates to is_pannable
-* re: config_savelocalaudio
-```
-  * semantics =>
-    win.ini("saveogg")      == ogg mixdown
-    win.ini("savewave")     == wav mixdown
-    win.ini("savelocal")    == ogg? multitrack
-    win.ini("savelocalwav") == wav multitrack
-```
-```
-  * algorhythm =>
-    config_savelocalaudio = 0
-    if win.ini("savelocal")
-      => config_savelocalaudio |= 1
-      => if win.ini "savelocalwav"
-        => config_savelocalaudio |= 2
-    if win.ini("savewave")
-      => config_savelocalaudio (no internal representation)
-      waveWrite = new WaveWriter(GetWorkDir() + "output.wav" , 24 , ... )
-    if win.ini("saveogg")
-      => config_savelocalaudio (no internal representation)
-      SetOggOutFile(fopen(GetWorkDir() + "output.ogg" ,"ab") , ... , win.ini("saveoggbr"))
-    if config_savelocalaudio
-      SetLogFile(GetWorkDir() + "clipsort.log")
-```
-* re: config_debug_level - handling of this seems a bit wonky
-  * prints some data via printf and others via OutputDebugString()
-  * never prints to log
-```
-  * semantics =>
-    => config_debug_level > 0 => prints buffer underruns (windows only)
-    => config_debug_level > 1 => traces normal network messaging
-```
-
 
 ##### DONE:
+refactor audioStreamer classes to be more OOP
   * added audioStreamer::WinApi, audioStreamer::MacApi, audioStreamer::NixApi public enums
   * added many audioStreamer::DEFAULT_* device default public constants
   * added NINJAM constants namespace in constants.h
   * added NINJAM::MAX_USER_NAME_LEN, NINJAM::MAX_CHANNEL_NAME_LEN,
-          NINJAM::MAX_DEVICE_NAME_LEN constants
+          NINJAM::MAX_DEVICE_NAME_LEN, NINJAM::HOST_CHARS, NINJAM::NICK_CHARS constants
   * named the NJClient:: connection status enum (as NJClient::ConnectionStatus)
   * added NJClient::ConnectionStatus, NJClient::SubscribeMode, NJClient::SaveMultitrack,
           NJClient::SaveMixdown, NJClient::DebugLevel enums
@@ -65,6 +32,8 @@
   * added audioStreamer::getNInputChannels(), audioStreamer::getNOutputChannels(),
           audioStreamer::getSampleRate(),     audioStreamer::getBitDepth()
           audioStreamer::GetASIODriverName() public getters
+  * added GCC pragmas to supress warnings in WDL/string.h and WDL/jnetlib/httpget.h
+  * removed (commented) unused functions in WDL/pcmfmtcvt.h
 
 
 ##### TODO:
@@ -106,6 +75,42 @@
       and  get current device name
         for CA "constructor" modifies device_name buffer param
   this could include the device enumerations in LinJam ConfigAudio::query*Devices(
+
+
+#### Notes
+* re: is_stereo - this essentially equates to is_pannable
+* re: config_savelocalaudio
+```
+  * semantics =>
+    win.ini("saveogg")      == ogg mixdown
+    win.ini("savewave")     == wav mixdown
+    win.ini("savelocal")    == ogg? multitrack
+    win.ini("savelocalwav") == wav multitrack
+```
+```
+  * algorhythm =>
+    config_savelocalaudio = 0
+    if win.ini("savelocal")
+      => config_savelocalaudio |= 1
+      => if win.ini "savelocalwav"
+        => config_savelocalaudio |= 2
+    if win.ini("savewave")
+      => config_savelocalaudio (no internal representation)
+      waveWrite = new WaveWriter(GetWorkDir() + "output.wav" , 24 , ... )
+    if win.ini("saveogg")
+      => config_savelocalaudio (no internal representation)
+      SetOggOutFile(fopen(GetWorkDir() + "output.ogg" ,"ab") , ... , win.ini("saveoggbr"))
+    if config_savelocalaudio
+      SetLogFile(GetWorkDir() + "clipsort.log")
+```
+* re: config_debug_level - handling of this seems a bit wonky
+  * prints some data via printf and others via OutputDebugString()
+  * never prints to log
+```
+  * semantics =>
+    => config_debug_level > 0 => prints buffer underruns (windows only)
+    => config_debug_level > 1 => traces normal network messaging
+```
 
 
 #### gNinjam Notes

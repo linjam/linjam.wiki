@@ -140,7 +140,7 @@
         - all LinJam channels are pannable and this value is hard coded 'true'
   * set loop progress to full when disconnected (strobe)
 
-* #12 make DS devices configurable ( closes #12 )
+* #12 make DS devices configurable
   * call re-written njasiodrv_create_asio_streamer with explicit args
         (renamed NewASIO())
   * removed LinJam::IsAudioEnabled (Config GUI now listens on LinJam::Status)
@@ -172,7 +172,7 @@
   * added LinJamConfig::dataDir File reference (CLIENT::STORAGE_DIRNAME)
   * renamed PERSISTENCE_* constants to STORAGE_*
 
-#12 make alsa devices configurable
+#12 make alsa devices configurable ( closes #12 )
   * fledged out remaining ALSA and CA instantiation/configuration
   * moved most ConfigAudio related constants into GUI namespace
   * renamed ConfigAudio::modeCombobox to ConfigAudio::apiCombobox
@@ -204,7 +204,7 @@
   * renamed NETWORK::URL_CHARS to NETWORK::HOST_CHARS
   * renamed LinJam::ComputeStereoPan() to LinJam::ClientPan()
 
-implement user-configurable font size (issue #38)
+#38 implement user-configurable font size
   * implemented right-click copy/paste menu to chat and chat entry
   * corrected font and selection color issues
   * added Value Chat::fontSize and Value font_size to Chat constuctor
@@ -228,13 +228,19 @@ implement user-configurable font size (issue #38)
           CHAT_FOCUS_COLOR, CHAT_SHADOW_COLOR, CHAT_TEXT_BG_COLOR constants
   * added TraceChat.h
 
-##### CURRENT:
 
+##### CURRENT:
+validate/sanitize GUI config store (issue #61)
+  * added LinJamConfig::sanitizeGui()
+  * minor de-linting
+  * added UNUSED() macro to JuceLibraryCode/AppConfig.h
+  * added NETWORK::NICK_CHARS
 
 ##### TODO:
 jucer add Value Chat::fontSize and Value font_size to Chat constuctor (inititlized)
     and make Chat a ValueListener
-topic text needs to be a bit narrower
+jucer update speed combobox needs to be wider for 'normal'
+jucer topic text needs to be a bit narrower
 jucer add Value is_agreed and Value always_agree to License constuctor
 jucer set chatText and chatTextEntry->setPopupMenuEnabled(true) then can remove override
     if possible as well for: this->chatEntryText->setSelectAllWhenFocused(true) ;
@@ -244,7 +250,6 @@ jucer can remove if possible setting topicLabel font - is currently overridden u
 
 
 ##### BUGS:
-* existing stereo channel name shows as channel-L in config (should strip -L)
 * remote channel controls get confused when idx's change (issue #31) ? maybe fixed (981de25)
 * re: unicode assertion failures (spackled for now)
   Phil_D - unicode in chat - JUCE Assertion failure in juce_TextEditor.cpp:535
