@@ -43,6 +43,18 @@ however this enum is referenced by these methods (perhaps others?)
 ```
 
 * post
+``` keyboard focus and desktop focus issues
+  right-click a textbox with right-click menu enabled gives the editor focus but does not present the menu unless the textbox already had keyboard focus
+  so that when the textbox does not already have keyboard focus the menu requires two right-clicks
+  a read-only textbox however does present the right-click menu on the first clcik
+
+  the expected behaviour with most text editors is to both give focus and present the menu for pasting - this is typically true even if the application itself does not have desktop focus
+
+  it seems that juce does not give keyboard focus to the editor even with a left click unless the juce application already has desktop focus - so that when using another applicattion then clicking into a textbox of the juce application give that appl desktop focus but the textbox does not get keyyboard focus and usually neither does the read-only textbox present the right-click menu in this case
+  the last behaviour ive noticed to be sporadic - sometimes the read-only textbox does indeed present the right-click menu when the app does not have desktop focus and sometimes it does not -and when it does not it sometimes actually gives keyboard focus to a sibling write-able textbox
+```
+
+* post
 ```
 the String(var) extraction operator does not compile on linux
 

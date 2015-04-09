@@ -50,14 +50,14 @@ refactor audioStreamer classes to be more OOP
      * e.g. the body of audioStreamer::NewKS() into audioStreamer_KS_asiosim::audioStreamer_KS_asiosim()
     * suggest renaming all audioStreamer* classes to NjAudio*
       e.g. audioStreamer would become NjAudio
-      e.g. audioStreamer_KS_asiosim would become NjAudioASIO
+      e.g. audioStreamer_KS_asiosim would become NjAudioKS
     * suggest renaming all non-audioStreamer audioStreamer* classes to NjDevice*
-      e.g. audioStreamer_KS would become NjDeviceASIO
+      e.g. audioStreamer_KS would become NjDeviceKS
 * most of the LinJam NJClient/audioStreamer helpers could be public methods of NJClient and audioStreamer
 * latency estimation could be a public method of audioStreamer
       if n_buffers and buffer_size instance vars were added
 * auto-agree could be a feature of NJClient by deferring mpb_client_auth_user reply to MESSAGE_SERVER_AUTH_CHALLENGE until the client is ready to accept (as of now the server will timeout if license is not accepted in 45 sec while LicenseAgreementCallback is blocking) - ideally also setting "mpb_server_auth_challenge::license_agreement_version" server-side and pre-setting "NJClient::accepted_license_versions" client-side to avoid calling LicenseAgreementCallback at all if match is found
-* support for faux-stereo pairs
+* support for faux-stereo pairs and/or true stereo
 * support for chord progression display
 * support for elected soundman
 * registered users - vote to kick - vote for soundman
@@ -70,15 +70,17 @@ refactor audioStreamer classes to be more OOP
 * create_audioStreamer_JACK issues warning "jack_client_new: deprecated"
 * full JACK support/integration on all JACK supported OSes
 * provide a few more device query helpers so we can avert C-style memory sharing
-      especially get current n_buffers and buffer_size
-        for KS "constructor" modifies &ks_n_buffers and &ks_buffer_size params
-      and  get current device name
-        for CA "constructor" modifies device_name buffer param
-  this could include the device enumerations in LinJam ConfigAudio::query*Devices(
+      especially getters for current n_buffers and buffer_size
+        for KS "constructor" (modifies ks_n_buffers and ks_buffer_size params)
+      and getter for current device name
+        for CA "constructor" (modifies device_name buffer param)
+  this could include full device enumerations as in LinJam ConfigAudio::query*Devices(
 
 
 #### Notes
+
 * re: is_stereo - this essentially equates to is_pannable
+
 * re: config_savelocalaudio
 ```
   * semantics =>
@@ -103,6 +105,7 @@ refactor audioStreamer classes to be more OOP
     if config_savelocalaudio
       SetLogFile(GetWorkDir() + "clipsort.log")
 ```
+
 * re: config_debug_level - handling of this seems a bit wonky
   * prints some data via printf and others via OutputDebugString()
   * never prints to log
@@ -114,6 +117,7 @@ refactor audioStreamer classes to be more OOP
 
 
 #### gNinjam Notes
+
 for reference - these are some of the older pre-reqs for gninjam binary package
   * deb http://gehrignet.de/ubuntu/ jaunty/ # gninjam
   * deb http://gehrignet.de/ubuntu/ hardy/ # libninjam

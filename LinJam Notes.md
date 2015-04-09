@@ -228,25 +228,16 @@
           CHAT_FOCUS_COLOR, CHAT_SHADOW_COLOR, CHAT_TEXT_BG_COLOR constants
   * added TraceChat.h
 
-
-##### CURRENT:
-validate/sanitize GUI config store (issue #61)
+#61 validate/sanitize GUI config store
   * added LinJamConfig::sanitizeGui()
   * minor de-linting
   * added UNUSED() macro to JuceLibraryCode/AppConfig.h
   * added NETWORK::NICK_CHARS
 
+
+##### CURRENT:
+
 ##### TODO:
-jucer add Value Chat::fontSize and Value font_size to Chat constuctor (inititlized)
-    and make Chat a ValueListener
-jucer update speed combobox needs to be wider for 'normal'
-jucer topic text needs to be a bit narrower
-jucer add Value is_agreed and Value always_agree to License constuctor
-jucer set chatText and chatTextEntry->setPopupMenuEnabled(true) then can remove override
-    if possible as well for: this->chatEntryText->setSelectAllWhenFocused(true) ;
-                             this->chatEntryText->setInputRestrictions(1024) ;
-jucer can remove if possible setting topicLabel font - is currently overridden using TOPIC_H constant
-    jucer does not currently set font for chatText and chatTextEntry
 
 
 ##### BUGS:
